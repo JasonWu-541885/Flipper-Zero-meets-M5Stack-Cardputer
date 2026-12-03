@@ -2,6 +2,7 @@ idf_component_register(
     SRCS
         "gui.c"
         "canvas.c"
+        "zh_cn.c"
         "icon.c"
         "icon_animation.c"
         "elements.c"

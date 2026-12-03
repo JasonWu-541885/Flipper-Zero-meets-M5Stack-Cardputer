@@ -1,5 +1,6 @@
 #include "canvas_i.h"
 #include "icon_animation_i.h"
+#include "zh_cn.h"
 
 #include <furi.h>
 #include <furi_hal.h>
@@ -193,7 +194,7 @@ void canvas_draw_str(Canvas* canvas, int32_t x, int32_t y, const char* str) {
     if(!str) return;
     x += canvas->offset_x;
     y += canvas->offset_y;
-    u8g2_DrawUTF8(&canvas->fb, x, y, str);
+    zh_cn_draw_text(&canvas->fb, x, y, str);
 }
 
 void canvas_draw_str_aligned(
@@ -212,10 +213,10 @@ void canvas_draw_str_aligned(
     case AlignLeft:
         break;
     case AlignRight:
-        x -= u8g2_GetUTF8Width(&canvas->fb, str);
+        x -= zh_cn_text_width(&canvas->fb, str);
         break;
     case AlignCenter:
-        x -= (u8g2_GetUTF8Width(&canvas->fb, str) / 2);
+        x -= (zh_cn_text_width(&canvas->fb, str) / 2);
         break;
     default:
         furi_crash();
@@ -236,13 +237,13 @@ void canvas_draw_str_aligned(
         break;
     }
 
-    u8g2_DrawUTF8(&canvas->fb, x, y, str);
+    zh_cn_draw_text(&canvas->fb, x, y, str);
 }
 
 uint16_t canvas_string_width(Canvas* canvas, const char* str) {
     furi_check(canvas);
     if(!str) return 0;
-    return u8g2_GetUTF8Width(&canvas->fb, str);
+    return zh_cn_text_width(&canvas->fb, str);
 }
 
 size_t canvas_glyph_width(Canvas* canvas, uint16_t symbol) {

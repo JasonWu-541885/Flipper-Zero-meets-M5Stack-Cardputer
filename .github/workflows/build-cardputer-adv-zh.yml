@@ -1,0 +1,46 @@
+name: Build Cardputer ADV Chinese firmware
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - codex/zh-cn
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install ESP-IDF build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y git wget flex bison gperf python3 python3-pip \
+            python3-venv cmake ninja-build ccache libffi-dev libssl-dev \
+            dfu-util libusb-1.0-0
+
+      - name: Install ESP-IDF v5.4.1
+        run: |
+          mkdir -p "$HOME/esp"
+          git clone --branch v5.4.1 --depth 1 --recursive \
+            https://github.com/espressif/esp-idf.git "$HOME/esp/esp-idf"
+          "$HOME/esp/esp-idf/install.sh" esp32s3
+
+      - name: Build original port with Chinese UI
+        run: |
+          source "$HOME/esp/esp-idf/export.sh"
+          chmod +x build.sh
+          ./build.sh --board cardputer_adv --build-only
+          test -s Flipper-cardputer_adv-merged.bin
+          sha256sum Flipper-cardputer_adv-merged.bin > SHA256SUMS
+
+      - name: Upload firmware
+        uses: actions/upload-artifact@v4
+        with:
+          name: cardputer-adv-zh-1.16P1
+          path: |
+            Flipper-cardputer_adv-merged.bin
+            SHA256SUMS
+          if-no-files-found: error
+          retention-days: 30
